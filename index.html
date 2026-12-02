@@ -1,1 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f1eb">
+    <meta name="description" content="Analyse a chess position in your browser with Stockfish.">
+    <title>Next Move — Chess Analysis</title>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Next Move home">
+          <span class="brand-mark" aria-hidden="true">♞</span>
+          <span>next<span class="brand-light">move</span></span>
+        </a>
+        <div class="topbar-note"><span class="live-dot"></span> Private, in-browser analysis</div>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">CHESS POSITION ANALYSER</p>
+          <h1 id="page-title">Find your next move.</h1>
+          <p class="intro-copy">Set up a position on the board, then let Stockfish look for the strongest continuation.</p>
+        </div>
+        <div class="engine-pill" id="engine-status" role="status" aria-live="polite">
+          <span class="engine-indicator" aria-hidden="true"></span>
+          <span id="engine-status-text">Starting engine…</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Chess analysis workspace">
+        <div class="board-column">
+          <div class="player-label player-top" id="black-player-label">
+            <span class="player-avatar black-avatar" aria-hidden="true">♚</span>
+            <div><strong>Black</strong><span id="black-meta">To move</span></div>
+            <span class="turn-chip" id="black-turn-chip">—</span>
+          </div>
+
+          <div class="board-wrap">
+            <div class="eval-rail" aria-label="Position evaluation">
+              <div class="eval-fill" id="eval-fill"></div>
+              <span class="eval-label" id="eval-label">—</span>
+            </div>
+            <div id="board" class="chessboard" role="grid" aria-label="Chessboard"></div>
+          </div>
+
+          <div class="player-label player-bottom" id="white-player-label">
+            <span class="player-avatar white-avatar" aria-hidden="true">♔</span>
+            <div><strong>White</strong><span id="white-meta">To move</span></div>
+            <span class="turn-chip active" id="white-turn-chip">YOUR TURN</span>
+          </div>
+
+          <div class="board-actions">
+            <button class="button button-quiet" id="flip-board" type="button" aria-label="Flip board"><span aria-hidden="true">↻</span> Flip board</button>
+            <button class="button button-quiet" id="undo-move" type="button"><span aria-hidden="true">↶</span> Undo</button>
+            <button class="button button-quiet" id="new-game" type="button"><span aria-hidden="true">＋</span> New game</button>
+          </div>
+        </div>
+
+        <aside class="analysis-panel" aria-label="Analysis controls and results">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ENGINE ANALYSIS</p>
+              <h2>Best continuation</h2>
+            </div>
+            <span class="depth-badge" id="depth-badge">DEPTH —</span>
+          </div>
+
+          <div class="best-move-card" id="best-move-card" aria-live="polite">
+            <div class="move-icon" aria-hidden="true">↗</div>
+            <div class="best-move-copy">
+              <span class="result-label" id="result-label">Waiting for a position</span>
+              <strong id="best-move">—</strong>
+            </div>
+            <span class="evaluation" id="best-evaluation">—</span>
+          </div>
+
+          <div class="variation-section">
+            <div class="section-title"><span>TOP LINES</span><span id="line-count">3 variations</span></div>
+            <ol class="variation-list" id="variation-list">
+              <li class="empty-line"><span class="line-number">1</span><span>Analysis will appear here</span><span class="line-score">—</span></li>
+              <li class="empty-line"><span class="line-number">2</span><span>Make a move or set up a position</span><span class="line-score">—</span></li>
+              <li class="empty-line"><span class="line-number">3</span><span>Then select Analyse position</span><span class="line-score">—</span></li>
+            </ol>
+          </div>
+
+          <div class="analysis-options">
+            <label for="depth-select">Search depth</label>
+            <select id="depth-select">
+              <option value="12">Quick · 12 ply</option>
+              <option value="16" selected>Balanced · 16 ply</option>
+              <option value="20">Deep · 20 ply</option>
+              <option value="24">Very deep · 24 ply</option>
+            </select>
+          </div>
+
+          <button class="button button-primary" id="analyse" type="button" disabled>
+            <span class="button-symbol" aria-hidden="true">✦</span>
+            <span id="analyse-label">Analyse position</span>
+            <span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="button button-stop" id="stop-analysis" type="button" hidden>Stop analysis</button>
+
+          <div class="panel-divider"></div>
+          <div class="position-tools">
+            <div class="section-title"><span>POSITION</span><button class="text-button" id="toggle-fen" type="button">Enter FEN</button></div>
+            <div class="fen-controls" id="fen-controls" hidden>
+              <label class="visually-hidden" for="fen-input">FEN position</label>
+              <textarea id="fen-input" rows="2" spellcheck="false" placeholder="Paste a FEN position"></textarea>
+              <div class="fen-buttons">
+                <button class="button button-small" id="load-fen" type="button">Load position</button>
+                <button class="text-button" id="copy-fen" type="button">Copy current FEN</button>
+              </div>
+            </div>
+            <p class="position-note" id="position-note">Drag pieces or tap a piece, then tap its destination.</p>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="footer">
+        <span>Powered by Stockfish · Analysis stays on this device</span>
+        <span>GitHub Pages ready</span>
+      </footer>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
 
